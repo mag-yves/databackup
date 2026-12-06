@@ -24,7 +24,7 @@ renvoyés (sauvegarde **incrémentale**, §6).
   `/home/yves/kDrive/Personnel`), **en lecture seule** ;
 - **un zip chiffré par dossier** de premier niveau du dossier source ;
 - **un zip** `documents.zip` pour les fichiers posés directement à la racine du dossier source ;
-- chiffrement **AES-256**, mot de passe unique (cf. §4) ;
+- chiffrement **AES-256**, mot de passe unique (cf. §7) ;
 - transfert vers **`/my-files/databackup`**, **écrasement** des archives distantes de même
   nom (cf. §5) ;
 - exécution **manuelle** via `./start.sh` (cf. §8).
@@ -81,7 +81,8 @@ Extension dominantes : `jpg` (853), `stl` (285), `pdf` (266), `gif` (242), `3mf`
 **Décidé**
 
 - Format : **zip chiffré AES-256** (`pyzipper`, comme le projet `autobackup`).
-- Mot de passe : **`proton@zip@protected`**, unique et commun aux archives.
+- Mot de passe : défini dans `.env` (non versionné) ou `DATABACKUP_ZIP_PASSWORD`
+  (prioritaire), **jamais dans le code ni les documents** — cf. §7.
 - Une archive par dossier de premier niveau ; **`documents.zip`** pour les fichiers de la racine.
 - Écrasement côté Proton (miroir de l'état courant, cf. §5).
 - **Aucun filtrage** : le script n'exclut ni temporaires, ni `.bak`, ni fichiers cachés (§3).
@@ -292,14 +293,17 @@ archives dont l'envoi avait échoué (aucune trace enregistrée pour elles).
   moment** : la sauvegarde suivante est alors simplement complète. Le **manifeste** du run en cours
   (`BACKUP_DIR/.databackup-manifest.json`) est, lui, un **déchet temporaire** comme les archives
   (vidé avec elles, cf. §6).
-- **Mot de passe des archives : hors du code** *(décidé le 2026-10-18)*. `autobackup` le
-  garde en dur (dette connue, à ne pas reproduire ici).
+- **Mot de passe des archives : hors du code** *(décidé le 2026-10-18, CDC assaini le
+  2026-12-06)*.
   - stockage : fichier **`.env` local non versionné** à la racine du projet (`chmod 600`,
     déjà couvert par `.gitignore`), lu par `start.sh` ;
   - la variable d'environnement **`DATABACKUP_ZIP_PASSWORD` est prioritaire** si elle est
     définie (Piloter peut l'injecter plus tard via le champ `env` de son bouton) ;
-  - le mot de passe est **déjà conservé dans le gestionnaire de mots de passe de Yves** :
-    sans lui, les 21 archives sont irrécupérables ;
+  - le mot de passe est **conservé dans le gestionnaire de mots de passe de Yves** : sans lui,
+    les archives sont irrécupérables ;
+  - **rotation** : le `.env` porte un mot de passe distinct de celui d'`autobackup` depuis le
+    2026-12-06. Les archives déjà envoyées restent chiffrées avec l'ancien secret (conservé au
+    gestionnaire) ; un run `--full` les réécrit toutes avec le nouveau ;
   - ⚠️ il ne doit apparaître **ni dans le code, ni dans un log, ni dans la sortie** (cf. §11).
 
 ## 8. Exécution
@@ -379,7 +383,7 @@ l'extension **Piloter** (même approche qu'`autobackup`).
 
 **Hors v1** *(décidé le 2026-10-18)* : la v1 ne livre **ni procédure ni outil** de
 restauration. Les archives sont des **zip AES-256 standard**, ouvrables avec **7-Zip** (ou
-`pyzipper`) avec le mot de passe du §4 : la restitution reste possible à tout moment, mais
+`pyzipper`) avec le mot de passe des archives (§7) : la restitution reste possible à tout moment, mais
 elle sera documentée et testée après la v1 (§13).
 
 ⚠️ **Risque assumé** : la restitution **depuis Proton Drive** n'aura pas été testée avant la
@@ -394,7 +398,7 @@ dans l'archive (§3).
 Pour mémoire, la procédure à écrire puis tester :
 
     ./proton-drive filesystem download /my-files/databackup/<archive>.zip .
-    # puis ouvrir l'archive avec le mot de passe du §4 et extraire à l'emplacement voulu
+    # puis ouvrir l'archive avec le mot de passe des archives (§7) et extraire à l'emplacement voulu
 
 ## 11. Sécurité et données personnelles
 
@@ -407,10 +411,8 @@ Pour mémoire, la procédure à écrire puis tester :
 - **Mot de passe des zips** : `.env` local non versionné (priorité à `DATABACKUP_ZIP_PASSWORD`),
   jamais dans le code, les logs ou la sortie d'exécution (cf. §7) ; conservé dans le
   gestionnaire de mots de passe de Yves.
-- **Exception assumée** *(décidée le 2026-10-18)* : le mot de passe figure **en clair au §4** du
-  présent CDC. Dépôt **privé**, script **déclenché uniquement en local** dans la session de
-  Yves. La règle « jamais dans le **code**, les **logs** ni la **sortie d'exécution** » reste
-  entière : seul le document versionné fait exception.
+- **CDC assaini le 2026-12-06** : la valeur ne figure plus au §4. L'ancienne exception
+  *(décidée le 2026-10-18)* est levée et le secret exposé a été tourné.
 - **Noms de dossiers et d'archives visibles** dans le log et dans le terminal *(décidé le
   2026-10-18)* : c'est ce qui rend le diagnostic possible (`[7/22] photos.zip — 3,2 Go —
   4:12`). Machine personnelle, dépôt privé, `logs/` non versionné — acceptable.
@@ -431,7 +433,7 @@ Pour mémoire, la procédure à écrire puis tester :
   début et à la fin de chaque run** — succès, échec ou annulation — sauf `scan`/`archive`
   lancés seuls, qui le laissent volontairement en place pour un `transfer` ultérieur.
 - **Un zip par dossier de premier niveau** + **`documents.zip`** pour les fichiers racine (§3).
-- Chiffrement **AES-256**, mot de passe du §4 ; **écrasement** des archives distantes (§5).
+- Chiffrement **AES-256**, mot de passe des archives (§7) ; **écrasement** des archives distantes (§5).
 
 **Lot A — contenu des archives**
 
@@ -446,9 +448,8 @@ Pour mémoire, la procédure à écrire puis tester :
 
 - Archives **orphelines conservées** (rien n'est jamais supprimé côté Proton) (§5).
 - **Aucun contrôle de quota** — le CLI ne l'expose pas ; un dépassement fait échouer l'upload.
-- Mot de passe dans **`.env` local non versionné** (priorité à `DATABACKUP_ZIP_PASSWORD`), déjà
-  conservé dans le gestionnaire de mots de passe de Yves ; jamais dans le code ni les logs
-  (§7, §11).
+- Mot de passe dans **`.env` local non versionné** (priorité à `DATABACKUP_ZIP_PASSWORD`),
+  conservé au gestionnaire ; jamais dans le code ni les logs (§7, §11).
 - Options **`--dry-run`**, **`--limit N`** et **`--full`** (§8).
 
 **Lot C — archive, échecs et restitution**

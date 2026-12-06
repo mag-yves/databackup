@@ -79,7 +79,8 @@ Concrètement :
 
    ⚠️ **Sans ce mot de passe, les archives sont irrécupérables** : conservez-le dans votre
    gestionnaire de mots de passe. La variable d'environnement `DATABACKUP_ZIP_PASSWORD` est
-   prioritaire sur `.env`.
+   prioritaire sur `.env`. Pour **tourner** le mot de passe, remplacer la valeur puis lancer un
+   run `--full` : les archives déjà envoyées restent sinon sur l'ancien secret.
 
 5. **Connexion Proton** (une seule fois ; ouvre le navigateur, donc interactive) :
 

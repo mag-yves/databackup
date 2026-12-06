@@ -26,8 +26,8 @@ aujourd'hui le projet n'a que sa documentation et son outillage de référence.
 - **Les sources sont en lecture seule** : le projet ne modifie, ne déplace et ne supprime
   jamais un document. Seul le dossier temporaire de travail est écrit puis vidé.
 - **Aucun secret en clair** : ni mot de passe d'archive, ni identifiant, ni chemin personnel
-  dans le code ou un fichier versionné (cf. `cdc.md` §7 et §11) — **seule exception assumée** :
-  le mot de passe des archives figure au `cdc.md` §4 (dépôt privé, usage local, cf. §11).
+  dans le code ou un fichier versionné (cf. `cdc.md` §7 et §11). Le mot de passe des archives
+  vit dans `.env` (non versionné, 600) ou `DATABACKUP_ZIP_PASSWORD`.
 - **Aucun écrasement côté distant sans décision explicite** : la stratégie de conflit
   Proton Drive est fixée dans `cdc.md` §5.
 - **`start.sh` doit rester compatible Piloter** : lanceur unique du projet, contrat détaillé
@@ -63,8 +63,8 @@ aujourd'hui le projet n'a que sa documentation et son outillage de référence.
 - **Aucun symlink `source`/`backup`** (abandonnés le 2026-11-14) : les chemins viennent de
   `config.local` (`SOURCE_DIR`/`BACKUP_DIR`, absolus). Un `config.local` absent ou incomplet
   échoue explicitement (code `1`) avant tout traitement.
-- **Mot de passe d'archive** : `autobackup` le garde encore en dur dans son code (dette
-  connue) — **ne pas reproduire** ce choix ici ; le CDC §7 et §11 fixent l'emplacement.
+- **Mot de passe d'archive** : `.env` (non versionné, 600) ou `DATABACKUP_ZIP_PASSWORD` ;
+  `autobackup` a été aligné sur le même modèle le 2026-12-06, avec un secret distinct.
 - **Volume des transferts** : Proton a un quota ; vérifier l'espace avant une grosse
   sauvegarde (à trancher au CDC §5).
 

@@ -20,8 +20,8 @@
   **AES-256** par dossier de premier niveau + `documents.zip` (racine) ; nommage normalisé,
   `ZIP_STORED` sur les formats compressés, aucun filtrage ; `/my-files/databackup`
   (`upload -f replace`), orphelines gardées.
-- Mot de passe dans **`.env`** (priorité `DATABACKUP_ZIP_PASSWORD` ; **en clair au CDC §4**,
-  exception assumée §11), jamais journalisé ; échec d'upload → **on continue**.
+- Mot de passe dans **`.env`** (priorité `DATABACKUP_ZIP_PASSWORD`), **hors du CDC depuis le
+  2026-12-06** (rotation, secret distinct d'`autobackup`), jamais journalisé ; upload raté → continue.
 - **I7 — incrémental** : signature `sha256` (chemin + taille + mtime, contenu jamais relu) ;
   historique `.databackup-state.json` (atomique) mis à jour **après un upload réussi**
   seulement, signature portée par le **manifeste** ; **défaut sûr** (sans historique = complet).
