@@ -6,12 +6,11 @@
 
 ## État courant
 
-- **I1–I7 livrés et vérifiés** : run complet du 2026-10-18 en **14:25** (22 archives, 4,63 Go,
-  0 échec), `timeout` Piloter de 1 h confirmé ; incrémental I7 rejoué (18:29, puis 0,2 s —
-  22 archives ignorées), **110 tests** verts (`cdc.md` §6, §12 lot D).
-- **I8 livré** (2026-11-14) : `config.local` remplace les symlinks `source`/`backup` — **117
-  tests** verts, `ruff` propre ; chemins absolus, échec explicite (code `1`) sinon ; zips
-  temporaires dans `/media/yves/SSDBCK/temp/databackup`.
+- **I1–I8 livrés et vérifiés** : run complet du 18.10 (22 archives, 4,63 Go, 14:25, 0 échec),
+  incrémental rejoué (0,2 s) ; `config.local` remplace les symlinks (14.11) ; **117 tests**,
+  `ruff` propre ; zips temporaires dans `/media/yves/SSDBCK/temp/databackup`.
+- **Réécriture complète du 06/12** : `--full` (24 archives, 6,00 Go, 0 échec, 18:55) — toutes
+  les archives Proton sont au nouveau secret.
 
 ## Décisions actées (détail au CDC §3–§8)
 
